@@ -56,6 +56,13 @@ La tarea programada carga los datos después del despliegue. Para una carga inic
 
 La propiedad de prefijo de URL de Economía al Día usa el archivo público de verificación `/google60668a425c741f2f.html`, servido por el Worker. Consérvalo para mantener la verificación en Google Search Console. Envía `/sitemap.xml` desde esa propiedad. La inclusión en buscadores y respuestas de IA depende de cada servicio.
 
+## Seguridad y correo
+
+El Worker redirige HTTP a HTTPS y entrega HSTS, CSP, Referrer-Policy, X-Frame-Options y X-Content-Type-Options. La política CSP permite recursos del propio sitio y prohíbe su inclusión en marcos.
+
+En Cloudflare, el subdominio `economialdia.galindezdev.lat` publica SPF `v=spf1 -all` y `_dmarc.economialdia.galindezdev.lat` publica `v=DMARC1; p=reject; adkim=s; aspf=s`, dado que el panel no envía correo. Revisa estos registros si se incorpora envío de correo.
+
+La versión mínima TLS de la zona y los registros del dominio raíz se administran por separado. Un cambio de TLS a nivel de zona afecta a todos sus nombres. Cloudflare requiere Advanced Certificate Manager para configurar TLS por nombre. Antes de definir SPF o DMARC en el dominio raíz, inventaría sus remitentes legítimos.
 ## Fuente
 
 Mindicador es un servicio externo. Revisa sus condiciones de uso antes de redistribuir datos. Este proyecto no incluye una licencia para los datos de terceros.
@@ -64,6 +71,6 @@ Mindicador es un servicio externo. Revisa sus condiciones de uso antes de redist
 
 ## Información legal del panel
 
-Las rutas `/privacidad/`, `/cookies/` y `/terminos/` describen las funciones de Economía al Día. La política identifica al responsable publicado por Orbynex Digital y enlaza su procedimiento de derechos. No se crean buzones ni integraciones de correo.
+Las rutas `/privacidad/`, `/cookies/` y `/terminos/` describen las funciones de Economía al Día. La política identifica al responsable, explica el procedimiento de derechos y señala el correo de privacidad. No se crean buzones ni integraciones de correo. La recepción y gestión del correo son responsabilidad del operador.
 
 Antes de incorporar funciones nuevas, revisa las finalidades, bases jurídicas, proveedores, transferencias y plazos de conservación. La operación del canal de privacidad, la configuración de registros de Cloudflare y las garantías contractuales requieren revisión del responsable.

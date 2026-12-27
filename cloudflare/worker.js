@@ -109,11 +109,7 @@ function htmlDetalle(html, serie) {
         .replace("<tr><td>__FILA_FECHA__</td><td>__FILA_VALOR__</td></tr>", filas);
 }
 
-export default {
-    async scheduled(controller, env, ctx) {
-        ctx.waitUntil(actualizar(env));
-    },
-    async fetch(request, env) {
+async function responder(request, env) {
         const ruta = new URL(request.url).pathname;
         // Archivo publico de verificacion de Google Search Console.
         if (ruta === "/google60668a425c741f2f.html") {
@@ -187,6 +183,25 @@ export default {
             "Cache-Control": "public, max-age=300",
             "X-Content-Type-Options": "nosniff"
         }});
+}
+
+export default {
+    async scheduled(controller, env, ctx) {
+        ctx.waitUntil(actualizar(env));
+    },
+    async fetch(request, env) {
+        const url = new URL(request.url);
+        if (url.protocol === "http:") {
+            url.protocol = "https:";
+            return Response.redirect(url.toString(), 308);
+        }
+        const response = await responder(request, env);
+        const headers = new Headers(response.headers);
+        headers.set("Strict-Transport-Security", "max-age=31536000");
+        headers.set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' mailto:");
+        headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+        headers.set("X-Frame-Options", "DENY");
+        headers.set("X-Content-Type-Options", "nosniff");
+        return new Response(response.body, {status: response.status, statusText: response.statusText, headers});
     }
 };
-
