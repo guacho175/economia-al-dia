@@ -1,6 +1,6 @@
 # Economía al Día
 
-Panel de indicadores económicos de Chile creado por **Orbinets Digital**.
+Panel de indicadores económicos de Chile creado por **Orbynex Digital**.
 
 Sitio previsto en [economialdia.galindezdev.lat](https://economialdia.galindezdev.lat/).
 

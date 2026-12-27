@@ -30,7 +30,7 @@ def contexto(request):
         "name": titulo,
         "description": descripcion,
         "url": canonical,
-        "publisher": {"@type": "Organization", "name": "Orbinets Digital"},
+        "publisher": {"@type": "Organization", "name": "Orbynex Digital", "url": "https://orbynexdigital.cl/"},
     }
     return {
         "titulo": titulo, "descripcion": descripcion, "canonical_url": canonical,
