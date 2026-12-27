@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102c30">
+    <title>{% block titulo %}{{ titulo|default:"Economía al Día | Indicadores económicos" }}{% endblock %}</title>
+    <meta name="description" content="{{ descripcion|default:'Indicadores económicos de Chile con valores publicados, gráficos e históricos de dólar, UF, tasas y mercados.' }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_CL">
+    <meta property="og:title" content="{{ titulo|default:'Economía al Día | Indicadores económicos' }}">
+    <meta property="og:description" content="{{ descripcion|default:'Indicadores económicos de Chile y su evolución.' }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta name="twitter:card" content="summary">
+    <script type="application/ld+json">{{ seo_json|safe }}</script>
+    <link rel="stylesheet" href="{% static 'css/indicadores.css' %}">
+    <script defer src="{% static 'js/grafico.js' %}"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="shell header-inner">
+            <a class="brand" href="{% url 'inicio' %}" aria-label="Economía al Día, inicio">
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M5 24h8l5-12 6 17 5-9h7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span>Economía <strong>al Día</strong></span>
+            </a>
+            <nav class="nav" aria-label="Navegación principal">
+                <a href="{% url 'inicio' %}" {% if not seleccion %}class="active"{% endif %}>Inicio</a>
+                <a href="{% url 'categoria' 'monedas' %}" {% if seleccion == 'Monedas' %}class="active"{% endif %}>Monedas</a>
+                <a href="{% url 'categoria' 'economia' %}" {% if seleccion == 'Economía' %}class="active"{% endif %}>Economía</a>
+                <a href="{% url 'categoria' 'tasas' %}" {% if seleccion == 'Tasas' %}class="active"{% endif %}>Tasas</a>
+                <a href="{% url 'categoria' 'mercados' %}" {% if seleccion == 'Mercados' %}class="active"{% endif %}>Mercados</a>
+            </nav>
+        </div>
+    </header>
+    <main class="shell">{% block contenido %}{% endblock %}</main>
+    <footer class="site-footer">
+        <div class="shell footer-inner">
+            <span><strong>Economía al Día</strong> · Creado por <strong>Orbinets Digital</strong></span>
+            <span>Datos de <a href="https://mindicador.cl/" target="_blank" rel="noopener noreferrer">Mindicador ↗</a> · Actualización diaria</span>
+        </div>
+    </footer>
+</body>
+</html>
+

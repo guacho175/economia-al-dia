@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block contenido %}
+{% if not seleccion %}
+<section class="hero">
+    <div class="hero-copy">
+        <div class="eyebrow light"><span class="status-dot"></span> OBSERVATORIO ECONÓMICO</div>
+        <h1>La economía de Chile,<br><em>en un vistazo.</em></h1>
+        <p>Consulta los últimos valores publicados y explora la evolución de cada indicador.</p>
+    </div>
+    {% if fichas %}
+    <a class="hero-feature" href="{% url 'detalle' fichas.0.codigo %}">
+        <span class="feature-label">DÓLAR OBSERVADO <span aria-hidden="true">↗</span></span>
+        <strong>$ {{ fichas.0.valor }}</strong>
+        <span class="feature-date">Publicación · {{ fichas.0.fecha }}</span>
+    </a>
+    {% endif %}
+</section>
+{% endif %}
+<section class="overview">
+    <div class="section-heading">
+        <div><div class="eyebrow">DATOS DE CHILE</div>
+        <h2>{% if seleccion %}{{ seleccion }}{% else %}Indicadores principales{% endif %}</h2></div>
+        <span class="source-pill"><span class="status-dot"></span> Mindicador</span>
+    </div>
+    {% include 'tiendapp/estado.html' %}
+    <div class="cards">
+    {% for item in fichas %}
+        <a class="indicator-card" href="{% url 'detalle' item.codigo %}">
+            <div class="card-top"><span class="symbol symbol-{{ item.categoria|slugify }}">{{ item.simbolo }}</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+            <span class="card-category">{{ item.categoria }}</span>
+            <h3>{{ item.nombre }}</h3>
+            <div class="card-value">{{ item.valor }} <small>{{ item.unidad }}</small></div>
+            <div class="card-date">Publicado · {{ item.fecha }}</div>
+        </a>
+    {% endfor %}
+    </div>
+    <p class="footnote">Actualización del panel una vez al día (UTC). Cada indicador conserva la fecha de publicación de la fuente, que puede ser anterior.</p>
+</section>
+{% endblock %}
+

@@ -1,0 +1,62 @@
+# Economía al Día
+
+Panel de indicadores económicos de Chile creado por **Orbinets Digital**.
+
+Sitio previsto en [economialdia.galindezdev.lat](https://economialdia.galindezdev.lat/).
+
+## Funciones
+
+- Últimos valores publicados por [Mindicador](https://mindicador.cl/), con fecha de cada serie.
+- Categorías, gráficos interactivos con cursor, tacto y teclado, e historial.
+- Diseño adaptable a móviles y escritorio.
+- Páginas con HTML generado en el servidor, metadatos, datos estructurados, URL canónicas, sitemap y robots.txt.
+
+## Actualización diaria
+
+El Worker ejecuta una tarea programada a las 12:17 UTC cada día. Consulta el resumen y las series de Mindicador y guarda una instantánea en Cloudflare KV. Las visitas leen esa instantánea y no consultan directamente la fuente. Si falla una serie se conserva su historial anterior. Si falla el resumen se conserva la instantánea completa anterior. Las fechas visibles corresponden a la fuente y pueden tener rezago.
+
+## Desarrollo local
+
+Requiere Python 3.10 o superior.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python manage.py runserver
+```
+
+Abre http://127.0.0.1:8000/. Django guarda cada respuesta válida en `.cache/mindicador` por día UTC.
+
+## Cloudflare
+
+El sitio público se sirve mediante un Worker JavaScript. Las plantillas Django generan el HTML inicial del Worker con este comando.
+
+```powershell
+python scripts/build_worker.py
+```
+
+`wrangler.toml` define el Worker, la tarea diaria, el subdominio y el enlace a KV. El identificador del espacio KV es público y corresponde a esta instalación. Para otra cuenta, crea un espacio KV y reemplaza su identificador y dominio.
+
+Para desplegar cambios desde una consola con el perfil autorizado, instala las dependencias de Python y usa Wrangler con la cuenta correspondiente.
+
+```powershell
+npx wrangler deploy --profile NOMBRE_DEL_PERFIL
+```
+
+También se puede usar `CLOUDFLARE_API_TOKEN` con los permisos necesarios y `CLOUDFLARE_ACCOUNT_ID` para automatizar el despliegue. La compilación necesita Python y Django instalados. Nunca subas tokens al repositorio.
+
+La tarea programada carga los datos después del despliegue. Para una carga inicial local, `python scripts/seed.py` genera `.build/seed.json` con datos públicos. La clave de KV es `snapshot` y el archivo contiene el valor JSON.
+
+## Indexación
+
+- `/sitemap.xml` enumera el inicio, categorías y detalles.
+- `/robots.txt` permite el rastreo y enlaza el sitemap.
+- Cada página incluye título, descripción, URL canónica y JSON-LD.
+
+Tras publicar, registra el dominio en Search Console y envía el sitemap. La inclusión en buscadores y respuestas de IA depende de cada servicio.
+
+## Fuente
+
+Mindicador es un servicio externo. Revisa sus condiciones de uso antes de redistribuir datos. Este proyecto no incluye una licencia para los datos de terceros.
+

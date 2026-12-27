@@ -1,0 +1,17 @@
+name = "economia-al-dia"
+main = ".build/worker.mjs"
+compatibility_date = "2026-12-26"
+
+[build]
+command = "python scripts/build_worker.py"
+
+[triggers]
+crons = ["17 12 * * *"]
+
+[[kv_namespaces]]
+binding = "DATOS"
+id = "5d69858200374f6994d27e6e9088f69e"
+
+[[routes]]
+pattern = "economialdia.galindezdev.lat"
+custom_domain = true

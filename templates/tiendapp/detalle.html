@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ actual.nombre }} | Economía al Día{% endblock %}
+{% block contenido %}
+<section class="detail">
+    <a class="back-link" href="{% url 'inicio' %}">← Volver al panel</a>
+    <div class="detail-head">
+        <div>
+            <div class="eyebrow">{{ actual.categoria }}</div>
+            <h1>{{ actual.nombre }}</h1>
+            <p class="detail-date">Última publicación · {{ actual.fecha }}</p>
+        </div>
+        <div class="detail-value">{{ actual.valor }} <small>{{ actual.unidad }}</small></div>
+    </div>
+    {% include 'tiendapp/estado.html' %}
+    {% if puntos %}
+    <div class="chart-panel">
+        <h2>Evolución reciente</h2>
+        <p>Desliza el cursor o toca el gráfico para consultar una fecha y su valor.</p>
+        <div class="chart-readout" id="lectura-grafico" aria-live="polite">Selecciona un punto</div>
+        <svg class="chart" id="grafico" viewBox="0 0 800 200" role="img" tabindex="0" aria-label="Gráfico de {{ actual.nombre }}. Usa las flechas para recorrer los valores.">
+            <path d="M20 30H780 M20 80H780 M20 130H780 M20 180H780" stroke="#dce6e2" stroke-width="1" fill="none"/>
+            <polyline points="{{ puntos }}" fill="none" stroke="#137c70" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+            <g id="cursor-grafico" visibility="hidden" pointer-events="none">
+                <line id="guia-grafico" y1="20" y2="185" stroke="#5c706a" stroke-dasharray="4 4"/>
+                <circle id="punto-grafico" r="5" fill="#176d5f" stroke="white" stroke-width="2"/>
+            </g>
+        </svg>
+        {{ grafico|json_script:"datos-grafico" }}
+    </div>
+    {% endif %}
+    {% if filas %}
+    <div class="table-panel">
+        <h2>Historial</h2>
+        <div class="table-scroll"><table>
+            <thead><tr><th>Fecha</th><th>Valor ({{ actual.unidad }})</th></tr></thead>
+            <tbody>{% for fila in filas %}<tr><td>{{ fila.fecha }}</td><td>{{ fila.valor }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
