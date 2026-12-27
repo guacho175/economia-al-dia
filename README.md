@@ -54,7 +54,7 @@ La tarea programada carga los datos después del despliegue. Para una carga inic
 - `/robots.txt` permite el rastreo y enlaza el sitemap.
 - Cada página incluye título, descripción, URL canónica y JSON-LD.
 
-Tras publicar, registra el dominio en Search Console y envía el sitemap. La inclusión en buscadores y respuestas de IA depende de cada servicio.
+La propiedad de prefijo de URL de Economía al Día usa el archivo público de verificación `/google60668a425c741f2f.html`, servido por el Worker. Consérvalo para mantener la verificación en Google Search Console. Envía `/sitemap.xml` desde esa propiedad. La inclusión en buscadores y respuestas de IA depende de cada servicio.
 
 ## Fuente
 

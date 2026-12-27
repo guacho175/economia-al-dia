@@ -115,6 +115,12 @@ export default {
     },
     async fetch(request, env) {
         const ruta = new URL(request.url).pathname;
+        // Archivo publico de verificacion de Google Search Console.
+        if (ruta === "/google60668a425c741f2f.html") {
+            return new Response("google-site-verification: google60668a425c741f2f.html", {
+                headers: {"Content-Type": "text/html; charset=utf-8"}
+            });
+        }
         if (ASSETS[ruta] !== undefined) {
             return new Response(ASSETS[ruta], {headers: {
                 "Content-Type": ruta.endsWith(".css") ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8",
