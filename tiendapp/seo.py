@@ -1,9 +1,17 @@
+import hashlib
 import json
 import os
+from pathlib import Path
 
 from django.urls import Resolver404, resolve
 
 from .indicadores import INDICADORES
+
+RAIZ = Path(__file__).resolve().parent.parent
+ASSET_VERSION = hashlib.sha256(
+    (RAIZ / "static/css/indicadores.css").read_bytes()
+    + (RAIZ / "static/js/grafico.js").read_bytes()
+).hexdigest()[:12]
 
 SITE_URL = os.environ.get("SITE_URL", "https://economialdia.galindezdev.lat").rstrip("/")
 
@@ -17,6 +25,9 @@ def contexto(request):
             nombre = INDICADORES.get(ruta.kwargs.get("codigo"), ("Indicador",))[0]
             titulo = nombre + " | Economía al Día"
             descripcion = "Consulta el último valor publicado de " + nombre + " y su evolución histórica en Chile."
+        elif ruta.url_name in ("metodologia", "estado_servicio"):
+            titulo = ("Metodología" if ruta.url_name == "metodologia" else "Estado del servicio") + " | Economía al Día"
+            descripcion = "Información sobre las fuentes y la actualización de Economía al Día."
         elif ruta.url_name == "categoria":
             nombre = ruta.kwargs.get("slug", "").capitalize()
             titulo = nombre + " | Economía al Día"
@@ -33,7 +44,7 @@ def contexto(request):
         "publisher": {"@type": "Organization", "name": "Orbynex Digital", "url": "https://orbynexdigital.cl/"},
     }
     return {
-        "titulo": titulo, "descripcion": descripcion, "canonical_url": canonical,
+        "asset_version": ASSET_VERSION, "titulo": titulo, "descripcion": descripcion, "canonical_url": canonical,
         "seo_json": json.dumps(estructura, ensure_ascii=False).replace("<", "\\u003c"),
     }
 

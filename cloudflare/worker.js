@@ -11,34 +11,84 @@ function numero(valor) {
     return new Intl.NumberFormat("es-CL", {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(valor);
 }
 
+// El ciclo comienza a las 12:17 UTC y dura hasta el siguiente inicio.
+function cicloActual(ahora = Date.now()) {
+    return new Date(ahora - (12 * 60 + 17) * 60000).toISOString().slice(0, 10);
+}
+
+function valorValido(p) {
+    return p && Number.isFinite(p.valor) && /^\d{4}-\d{2}-\d{2}/.test(p.fecha || "");
+}
+
+function serieValida(serie) {
+    return Array.isArray(serie) && serie.filter(valorValido).length > 1;
+}
+
+async function consultar(codigo) {
+    const respuesta = await fetch(FUENTE + (codigo ? "/" + codigo : ""), {
+        headers: {"Accept": "application/json", "User-Agent": "EconomiaAlDia/1.0"},
+        signal: AbortSignal.timeout(20000)
+    });
+    if (!respuesta.ok) throw new Error("Fuente HTTP " + respuesta.status);
+    return respuesta.json();
+}
+
 async function actualizar(env) {
-    const hoy = new Date().toISOString().slice(0, 10);
-    const anterior = await env.DATOS.get(CLAVE, "json");
-    if (anterior?.dia === hoy) return;
-    async function consultar(codigo) {
-        const respuesta = await fetch(FUENTE + (codigo ? "/" + codigo : ""), {
-            headers: {"Accept": "application/json", "User-Agent": "IndicadoresChile/1.0"},
-            signal: AbortSignal.timeout(15000)
-        });
-        if (!respuesta.ok) throw new Error("Fuente HTTP " + respuesta.status);
-        return respuesta.json();
+    const ciclo = cicloActual();
+    const anterior = await env.DATOS.get(CLAVE, "json") || {};
+    const seriesDia = {...(anterior.seriesDia || {})};
+    const series = {...(anterior.series || {})};
+    let resumen = anterior.resumen || {};
+    let dia = anterior.dia || null;
+    const fallos = [];
+    if (dia !== ciclo) {
+        try {
+            const nuevo = await consultar("");
+            if (!CODIGOS.every(c => valorValido(nuevo[c]))) throw new Error("Resumen incompleto");
+            resumen = nuevo;
+            dia = ciclo;
+        } catch (error) {
+            console.error("Fallo del resumen", String(error));
+            fallos.push("resumen");
+        }
     }
-    const resumen = await consultar("");
-    const series = {};
-    for (let i = 0; i < CODIGOS.length; i += 4) {
-        const grupo = CODIGOS.slice(i, i + 4);
-        const resultados = await Promise.allSettled(grupo.map(c => consultar(c)));
-        grupo.forEach((c, j) => {
-            const resultado = resultados[j];
-            series[c] = resultado.status === "fulfilled" && Array.isArray(resultado.value.serie) && resultado.value.serie.length
-                ? resultado.value.serie : anterior?.series?.[c] || (resumen[c] ? [resumen[c]] : []);
-        });
+    if (dia === ciclo) {
+        const pendientes = CODIGOS.filter(c => seriesDia[c] !== ciclo);
+        for (let i = 0; i < pendientes.length; i += 4) {
+            const grupo = pendientes.slice(i, i + 4);
+            const resultados = await Promise.allSettled(grupo.map(c => consultar(c)));
+            grupo.forEach((c, j) => {
+                const r = resultados[j];
+                if (r.status === "fulfilled" && serieValida(r.value?.serie)) {
+                    series[c] = r.value.serie.filter(valorValido);
+                    seriesDia[c] = ciclo;
+                } else {
+                    fallos.push(c);
+                    console.error("Fallo de serie", c);
+                }
+            });
+        }
     }
-    await env.DATOS.put(CLAVE, JSON.stringify({dia: hoy, resumen, series}));
+    // Una ejecución sin pendientes evita escrituras y consultas adicionales.
+    const completo = dia === ciclo && CODIGOS.every(c => seriesDia[c] === ciclo);
+    if (completo && anterior.cicloCompleto === ciclo) return;
+    await env.DATOS.put(CLAVE, JSON.stringify({
+        dia, resumen, series, seriesDia, cicloCompleto: completo ? ciclo : null,
+        ultimoIntento: new Date().toISOString(), fallos
+    }));
+}
+
+function estadoActual(datos) {
+    const ciclo = cicloActual();
+    const pendientes = CODIGOS.filter(c => datos?.seriesDia?.[c] !== ciclo);
+    return {
+        ciclo, resumenPendiente: datos?.dia !== ciclo, pendientes,
+        ultimoIntento: datos?.ultimoIntento || null
+    };
 }
 
 function htmlDetalle(html, serie) {
-    const puntos = (serie || []).filter(p => typeof p.valor === "number" && Number.isFinite(p.valor))
+    const puntos = (serie || []).filter(valorValido)
         .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
     if (!puntos.length) return html.replace("__VALOR__", "—").replace("__FECHA__", "Sin fecha")
         .replace("__PUNTOS__", "").replace('"__GRAFICO__"', "[]")
@@ -80,13 +130,43 @@ export default {
                 "Content-Type": ruta.endsWith(".xml") ? "application/xml; charset=utf-8" : "text/plain; charset=utf-8"
             }});
         }
-        const datos = await env.DATOS.get(CLAVE, "json");
-        let html = PAGINAS[ruta];
-        const hoy = new Date().toISOString().slice(0, 10);
-        const aviso = !datos ? "No hay datos disponibles todavía." :
-            datos.dia !== hoy ? "Se muestra la última actualización guardada (" + fecha(datos.dia) + ")." : "";
-        html = html.replace("__ESTADO__", aviso ? '<p class="notice">' + aviso + "</p>" : "");
+        let datos = null;
+        try {
+            datos = await env.DATOS.get(CLAVE, "json");
+        } catch (error) {
+            console.error("Lectura de KV no disponible", String(error));
+        }
+        const estado = estadoActual(datos);
+        if (ruta === "/estado.json") {
+            return Response.json({
+                ciclo: estado.ciclo, ultimoIntento: estado.ultimoIntento,
+                ultimaActualizacion: datos?.dia || null,
+                resumenPendiente: estado.resumenPendiente, seriesPendientes: estado.pendientes,
+                reintento: "Cada 3 horas hasta completar el ciclo"
+            }, {headers: {"Cache-Control": "no-store"}});
+        }
+        if (ruta === "/estado/") {
+            const fechaIntento = estado.ultimoIntento && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(estado.ultimoIntento)
+                ? fecha(estado.ultimoIntento) + " " + estado.ultimoIntento.slice(11, 16) + " UTC" : "Sin registro";
+            const completo = !estado.resumenPendiente && estado.pendientes.length === 0;
+            const contenido = "<p><strong>" + (completo ? "Ciclo completo" : "Actualización pendiente") + "</strong></p>"
+                + "<p>Ciclo: " + fecha(estado.ciclo) + "</p>"
+                + "<p>Último intento: " + fechaIntento + "</p>"
+                + "<p>Último resumen guardado: " + fecha(datos?.dia) + "</p>"
+                + "<p>Series pendientes: " + estado.pendientes.length + " de " + CODIGOS.length + "</p>"
+                + (completo ? "<p>La siguiente consulta comienza a las 12:17 UTC.</p>" :
+                    "<p>Cloudflare volverá a intentar las consultas pendientes cada 3 horas.</p>");
+            return new Response(PAGINAS[ruta].replace("__ESTADO_SERVICIO__", contenido)
+                .replace(/(<span data-year>).*?(<\/span>)/, "$1" + new Date().getUTCFullYear() + "$2"), {
+                headers: {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store"}
+            });
+        }
+        let html = PAGINAS[ruta].replace(/(<span data-year>).*?(<\/span>)/, "$1" + new Date().getUTCFullYear() + "$2");
         const detalle = ruta.match(/^\/indicador\/([^/]+)\/$/);
+        const pendiente = estado.resumenPendiente || (detalle ? estado.pendientes.includes(detalle[1]) : estado.pendientes.length > 0);
+        const aviso = !datos ? "Los datos no están disponibles temporalmente. Se reintentará la consulta." :
+            pendiente ? "Actualización pendiente de algunas series. Se muestran los últimos datos guardados y se reintentará cada 3 horas." : "";
+        html = html.replace("__ESTADO__", aviso ? '<p class="notice" role="status">' + aviso + "</p>" : "");
         if (detalle) {
             html = htmlDetalle(html, datos?.series?.[detalle[1]]);
         } else {

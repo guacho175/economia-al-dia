@@ -1,0 +1,32 @@
+<footer class="site-footer">
+    <div class="shell footer-layout">
+        <div class="footer-about">
+            <a class="footer-brand" href="{% url 'inicio' %}">Economía al Día</a>
+            <p>Indicadores económicos de Chile, con datos publicados y acceso a su evolución histórica.</p>
+            <a class="footer-studio" href="https://orbynexdigital.cl/">Creado por Orbynex Digital ↗</a>
+        </div>
+        <nav class="footer-links" aria-label="Explorar indicadores">
+            <h2>Explorar</h2>
+            <a href="{% url 'categoria' 'monedas' %}">Monedas</a>
+            <a href="{% url 'categoria' 'economia' %}">Economía</a>
+            <a href="{% url 'categoria' 'tasas' %}">Tasas</a>
+            <a href="{% url 'categoria' 'mercados' %}">Mercados</a>
+        </nav>
+        <nav class="footer-links" aria-label="Información del sitio">
+            <h2>Información</h2>
+            <a href="{% url 'metodologia' %}">Metodología</a>
+            <a href="{% url 'estado_servicio' %}">Estado de actualización</a>
+            <a href="https://mindicador.cl/">Fuente de datos ↗</a>
+            <a href="https://github.com/guacho175/economia-al-dia">Repositorio ↗</a>
+        </nav>
+        <div class="footer-update">
+            <h2>Actualización</h2>
+            <p>Consulta diaria desde las 12:17 UTC. Si falla, se reintenta cada 3 horas.</p>
+            <span class="footer-note">Las fechas dependen de cada indicador.</span>
+        </div>
+    </div>
+    <div class="shell footer-bottom">
+        <span>© <span data-year>{% now "Y" %}</span> Economía al Día · Orbynex Digital</span>
+        <span>Información de referencia. No constituye asesoría financiera.</span>
+    </div>
+</footer>

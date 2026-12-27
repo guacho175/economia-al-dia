@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block contenido %}
+<div class="method-content">
+    <p class="eyebrow">Estado del servicio</p>
+    <h1>Actualización de datos</h1>
+    <div id="estado-servicio">{{ estado_marcador }}{% if estado_local %}<p>Entorno local de desarrollo. La programación se ejecuta en Cloudflare.</p>{% endif %}</div>
+    <p><a href="{% url 'estado_json' %}">Consultar estado en JSON</a></p>
+    <p><a href="{% url 'metodologia' %}">Leer la metodología</a></p>
+</div>
+
+{% endblock %}

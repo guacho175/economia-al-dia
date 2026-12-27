@@ -15,8 +15,8 @@
     <meta property="og:url" content="{{ canonical_url }}">
     <meta name="twitter:card" content="summary">
     <script type="application/ld+json">{{ seo_json|safe }}</script>
-    <link rel="stylesheet" href="{% static 'css/indicadores.css' %}">
-    <script defer src="{% static 'js/grafico.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'css/indicadores.css' %}?v={{ asset_version }}">
+    <script defer src="{% static 'js/grafico.js' %}?v={{ asset_version }}"></script>
 </head>
 <body>
     <header class="site-header">
@@ -35,12 +35,7 @@
         </div>
     </header>
     <main class="shell">{% block contenido %}{% endblock %}</main>
-    <footer class="site-footer">
-        <div class="shell footer-inner">
-            <span><strong>Economía al Día</strong> · Creado por <a href="https://orbynexdigital.cl/"><strong>Orbynex Digital</strong></a></span>
-            <span>Datos de <a href="https://mindicador.cl/" target="_blank" rel="noopener noreferrer">Mindicador ↗</a> · Actualización diaria</span>
-        </div>
-    </footer>
+    {% include 'footer_pro.html' %}
 </body>
 </html>
 

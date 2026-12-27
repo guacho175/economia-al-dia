@@ -60,6 +60,14 @@ for codigo in CODIGOS_PUBLICOS:
         "aviso_marcador": "__ESTADO__",
     })
 
+for nombre, template, contexto in [
+    ("metodologia", "tiendapp/metodologia.html", {}),
+    ("estado_servicio", "tiendapp/servicio.html", {"estado_marcador": "__ESTADO_SERVICIO__"}),
+]:
+    ruta = reverse(nombre)
+    paginas[ruta] = pagina(template, ruta, contexto)
+paginas[reverse("estado_json")] = ""
+
 from tiendapp.views import robots, sitemap
 for nombre, vista in [("robots", robots), ("sitemap", sitemap)]:
     ruta = reverse(nombre)

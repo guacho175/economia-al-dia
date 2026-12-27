@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block contenido %}
+<section class="method-page">
+    <a class="back-link" href="{% url 'inicio' %}">← Volver al panel</a>
+    <div class="eyebrow">Información del servicio</div>
+    <h1>Metodología y actualización</h1>
+    <div class="method-content">
+        <h2>Fuente de los datos</h2>
+        <p>Economía al Día consulta la API pública de <a href="https://mindicador.cl/">Mindicador</a>. Cada tarjeta muestra la fecha informada por la fuente. La frecuencia de publicación depende de cada indicador.</p>
+        <h2>Actualización y reintentos</h2>
+        <p>La consulta diaria comienza a las 12:17 UTC. Cloudflare vuelve a comprobar cada 3 horas si quedaron consultas pendientes. Cuando el resumen y las series se obtienen correctamente, se conserva esa versión hasta el siguiente ciclo.</p>
+        <p>Si una consulta falla, se mantiene el último dato válido disponible. El panel avisa cuando hay una actualización pendiente. Un dato publicado por la fuente puede tener una fecha anterior al día de consulta.</p>
+        <h2>Estado del servicio</h2>
+        <p>El estado público indica el ciclo, el último intento y las series pendientes. Puedes consultarlo en <a href="{% url 'estado_servicio' %}">estado de actualización</a>.</p>
+        <h2>Uso de la información</h2>
+        <p>Los valores son informativos. Verifica las cifras con la fuente antes de tomar decisiones financieras.</p>
+    </div>
+</section>
+{% endblock %}

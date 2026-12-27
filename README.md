@@ -13,7 +13,7 @@ Sitio previsto en [economialdia.galindezdev.lat](https://economialdia.galindezde
 
 ## Actualización diaria
 
-El Worker ejecuta una tarea programada a las 12:17 UTC cada día. Consulta el resumen y las series de Mindicador y guarda una instantánea en Cloudflare KV. Las visitas leen esa instantánea y no consultan directamente la fuente. Si falla una serie se conserva su historial anterior. Si falla el resumen se conserva la instantánea completa anterior. Las fechas visibles corresponden a la fuente y pueden tener rezago.
+El ciclo comienza a las 12:17 UTC. El cron se ejecuta cada 3 horas y consulta solo lo pendiente. El resumen y cada serie se registran por separado en Cloudflare KV. Si falla una consulta, se conserva el último dato válido y se vuelve a intentar en el siguiente intervalo. Cuando el ciclo está completo, no se realizan más consultas hasta el día siguiente. El estado se publica en /estado/ y /estado.json. Las fechas visibles corresponden a la fuente y pueden tener rezago.
 
 ## Desarrollo local
 
