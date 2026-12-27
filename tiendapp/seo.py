@@ -25,6 +25,10 @@ def contexto(request):
             nombre = INDICADORES.get(ruta.kwargs.get("codigo"), ("Indicador",))[0]
             titulo = nombre + " | Economía al Día"
             descripcion = "Consulta el último valor publicado de " + nombre + " y su evolución histórica en Chile."
+        elif ruta.url_name in ("privacidad", "cookies", "terminos"):
+            nombre = {"privacidad": "Política de privacidad", "cookies": "Cookies", "terminos": "Condiciones de uso"}[ruta.url_name]
+            titulo = nombre + " | Economía al Día"
+            descripcion = "Información legal y tratamiento de datos en Economía al Día, proyecto de Orbynex Digital."
         elif ruta.url_name in ("metodologia", "estado_servicio"):
             titulo = ("Metodología" if ruta.url_name == "metodologia" else "Estado del servicio") + " | Economía al Día"
             descripcion = "Información sobre las fuentes y la actualización de Economía al Día."

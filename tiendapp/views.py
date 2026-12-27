@@ -61,7 +61,7 @@ def robots(request):
 
 
 def sitemap(request):
-    rutas = [reverse("inicio"), reverse("metodologia"), reverse("estado_servicio")]
+    rutas = [reverse("inicio"), reverse("metodologia"), reverse("estado_servicio"), reverse("privacidad"), reverse("cookies"), reverse("terminos")]
     rutas += [reverse("categoria", args=[slug]) for slug in SLUGS]
     rutas += [reverse("detalle", args=[codigo]) for codigo in CODIGOS_PUBLICOS]
     raiz = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
@@ -86,3 +86,9 @@ def estado_servicio(request):
 def estado_json(request):
     from django.http import JsonResponse
     return JsonResponse({"entorno": "desarrollo", "mensaje": "La programacion se ejecuta en Cloudflare."})
+
+
+def legal(request, pagina):
+    if pagina not in ("privacidad", "cookies", "terminos"):
+        raise Http404
+    return render(request, "tiendapp/" + pagina + ".html")

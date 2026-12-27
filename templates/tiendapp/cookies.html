@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block contenido %}
+<section class="method-page legal-page">
+    <a class="back-link" href="{% url 'inicio' %}">← Volver al panel</a>
+    <div class="eyebrow">Información legal</div>
+    <h1>Cookies y almacenamiento</h1>
+    <article class="method-content">
+        <h2>Funcionamiento del panel</h2>
+        <p>El código de Economía al Día no instala cookies propias ni utiliza almacenamiento local para perfiles, publicidad o analítica. No requiere iniciar sesión.</p>
+        <h2>Infraestructura y seguridad</h2>
+        <p>Cloudflare puede utilizar mecanismos de seguridad y cookies técnicas según la configuración y las protecciones activadas. Su tratamiento se limita a las funciones correspondientes. Consulta la <a href="https://www.cloudflare.com/privacypolicy/">política de Cloudflare</a> para conocer sus prácticas.</p>
+        <h2>Servicios externos</h2>
+        <p>Al seguir un enlace externo se aplican las condiciones del sitio de destino. El panel no incorpora herramientas de publicidad o analítica de terceros en sus páginas.</p>
+        <h2>Control y consultas</h2>
+        <p>Puedes gestionar las cookies desde tu navegador. Para consultas sobre datos personales visita la <a href="{% url 'privacidad' %}">política de privacidad</a> o escribe a <a href="mailto:privacidad@orbynexdigital.cl">privacidad@orbynexdigital.cl</a>.</p>
+    </article>
+</section>
+{% endblock %}

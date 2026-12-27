@@ -60,3 +60,10 @@ Tras publicar, registra el dominio en Search Console y envía el sitemap. La inc
 
 Mindicador es un servicio externo. Revisa sus condiciones de uso antes de redistribuir datos. Este proyecto no incluye una licencia para los datos de terceros.
 
+
+
+## Información legal del panel
+
+Las rutas `/privacidad/`, `/cookies/` y `/terminos/` describen las funciones de Economía al Día. La política identifica al responsable publicado por Orbynex Digital y enlaza su procedimiento de derechos. No se crean buzones ni integraciones de correo.
+
+Antes de incorporar funciones nuevas, revisa las finalidades, bases jurídicas, proveedores, transferencias y plazos de conservación. La operación del canal de privacidad, la configuración de registros de Cloudflare y las garantías contractuales requieren revisión del responsable.

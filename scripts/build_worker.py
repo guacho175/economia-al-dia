@@ -61,6 +61,9 @@ for codigo in CODIGOS_PUBLICOS:
     })
 
 for nombre, template, contexto in [
+    ("privacidad", "tiendapp/privacidad.html", {}),
+    ("cookies", "tiendapp/cookies.html", {}),
+    ("terminos", "tiendapp/terminos.html", {}),
     ("metodologia", "tiendapp/metodologia.html", {}),
     ("estado_servicio", "tiendapp/servicio.html", {"estado_marcador": "__ESTADO_SERVICIO__"}),
 ]:
