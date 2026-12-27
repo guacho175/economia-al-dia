@@ -62,7 +62,7 @@ El Worker redirige HTTP a HTTPS y entrega HSTS, CSP, Referrer-Policy, X-Frame-Op
 
 En Cloudflare, el subdominio `economialdia.galindezdev.lat` publica SPF `v=spf1 -all` y `_dmarc.economialdia.galindezdev.lat` publica `v=DMARC1; p=reject; adkim=s; aspf=s`, dado que el panel no envía correo. Revisa estos registros si se incorpora envío de correo.
 
-El dominio raíz `galindezdev.lat` publica SPF `v=spf1 -all` y `_dmarc.galindezdev.lat` publica `v=DMARC1; p=reject; adkim=s; aspf=s`, tras confirmar que no se usa para correo. Revisa estos registros antes de habilitar remitentes. La versión mínima TLS de la zona se administra por separado. Un cambio de TLS a nivel de zona afecta a todos sus nombres. Cloudflare requiere Advanced Certificate Manager para configurar TLS por nombre. Antes de definir SPF o DMARC en el dominio raíz, inventaría sus remitentes legítimos.
+El dominio raíz `galindezdev.lat` publica SPF `v=spf1 -all` y `_dmarc.galindezdev.lat` publica `v=DMARC1; p=reject; adkim=s; aspf=s`, tras confirmar que no se usa para correo. Revisa estos registros antes de habilitar remitentes. La zona `galindezdev.lat` tiene TLS mínimo 1.2 para todos sus nombres administrados por Cloudflare. Se configuró a nivel de zona sin contratar Advanced Certificate Manager. Un cambio de TLS a nivel de zona afecta a todos sus nombres. Cloudflare requiere Advanced Certificate Manager para configurar TLS por nombre. Antes de definir SPF o DMARC en el dominio raíz, inventaría sus remitentes legítimos.
 ## Fuente
 
 Mindicador es un servicio externo. Revisa sus condiciones de uso antes de redistribuir datos. Este proyecto no incluye una licencia para los datos de terceros.
